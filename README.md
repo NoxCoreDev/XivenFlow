@@ -4,6 +4,7 @@ Bibliothèque TypeScript / Node.js (20+) pour agir comme **appareil lié** sur d
 
 - **Telegram** : connexion par token de bot (Bot API, long polling).
 - **WhatsApp** : appareil lié (QR code ou code d'appairage), basé sur le Baileys officiel.
+- **Fonctions avancées** : médias, réactions, sondages, suppression, groupes (WhatsApp).
 - **Accès complet** : tout ce que Baileys sait faire reste disponible via `client.native`.
 
 > ⚠️ WhatsApp : l'adaptateur n'a pas encore été validé sur un compte réel. Un client non officiel peut faire bannir le compte. Voir [Avertissements](#avertissements).
@@ -29,7 +30,7 @@ npm install @xiven/flow
 Pour WhatsApp, installer aussi le Baileys officiel :
 
 ```bash
-npm install @whiskeysockets/baileys
+npm install @whiskeysockets/baileys@^7.1.1
 ```
 
 Il est optionnel : sans lui, l'adaptateur WhatsApp échoue avec un message explicite, et Telegram fonctionne seul.
@@ -140,6 +141,25 @@ interface Message {
 
 Un écouteur qui lève une erreur n'arrête pas les autres : l'erreur part dans l'événement `error`.
 
+## Fonctions avancées (WhatsApp)
+
+Ces méthodes passent par la socket Baileys. Sur une plateforme qui ne les supporte pas (ex. Telegram), elles lèvent `"<nom>" is not supported on <plateforme>`.
+
+| Méthode | Description |
+|---|---|
+| `sendMedia(chatId, { type, media, caption?, fileName?, mimetype?, ptt? })` | Envoie image, vidéo, audio ou document. `media` : `Buffer` ou `{ url }`. |
+| `react(chatId, key, emoji)` | Réagit à un message. `""` retire la réaction. |
+| `sendPoll(chatId, { name, values, selectableCount? })` | Envoie un sondage. |
+| `deleteMessage(chatId, key)` | Supprime un message. |
+| `groupCreate(subject, participants)` | Crée un groupe. |
+| `groupMetadata(jid)` | Lit les infos d'un groupe. |
+| `groupParticipantsUpdate(jid, participants, action)` | `action` : `"add"`, `"remove"`, `"promote"`, `"demote"`. |
+| `groupLeave(jid)` | Quitte un groupe. |
+
+`key` est un `MessageKey` : `{ id, remoteJid?, fromMe?, participant? }`.
+
+Pour tout le reste (communautés, newsletters, appels, statuts, présence, profil…), utiliser `client.native`.
+
 ## Accès natif à Baileys
 
 Pour WhatsApp, `client.native` (ou `adapter.native`) donne la socket Baileys complète, une fois `connect()` appelé. Toutes les fonctions de Baileys sont donc disponibles : groupes, médias, sondages, réactions, présence, newsletters, etc.
@@ -188,6 +208,7 @@ Les tests n'ont pas besoin de réseau : le simulateur et une API Telegram simul�
 - [~] Adaptateur WhatsApp : écrit, à valider sur un compte réel
 - [ ] Stockage chiffré des identifiants (aujourd'hui, le dossier `authDir` est en clair)
 - [ ] Reconnexion automatique côté WhatsApp
+- [ ] Communautés, newsletters, statuts, appels : pour l'instant via `client.native`
 - [ ] Autres plateformes
 
 ## Avertissements

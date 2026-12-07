@@ -1,4 +1,13 @@
-import type { AdapterContext, IncomingMessage, PlatformAdapter, WhatsAppOptions } from "../types.js";
+import type {
+  AdapterContext,
+  GroupAction,
+  IncomingMessage,
+  MediaInput,
+  MessageKey,
+  PlatformAdapter,
+  PollInput,
+  WhatsAppOptions,
+} from "../types.js";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -75,6 +84,46 @@ export class WhatsAppAdapter implements PlatformAdapter {
     });
   }
 
+  async sendMedia(chatId: string, input: MediaInput): Promise<void> {
+    await this.requireSock().sendMessage(chatId, {
+      [input.type]: input.media,
+      caption: input.caption,
+      fileName: input.fileName,
+      mimetype: input.mimetype,
+      ...(input.type === "audio" ? { ptt: input.ptt ?? false } : {}),
+    });
+  }
+
+  async react(chatId: string, key: MessageKey, emoji: string): Promise<void> {
+    await this.requireSock().sendMessage(chatId, { react: { text: emoji, key: { remoteJid: chatId, ...key } } });
+  }
+
+  async sendPoll(chatId: string, poll: PollInput): Promise<void> {
+    await this.requireSock().sendMessage(chatId, {
+      poll: { name: poll.name, values: poll.values, selectableCount: poll.selectableCount ?? 1 },
+    });
+  }
+
+  async deleteMessage(chatId: string, key: MessageKey): Promise<void> {
+    await this.requireSock().sendMessage(chatId, { delete: { remoteJid: chatId, ...key } });
+  }
+
+  async groupCreate(subject: string, participants: string[]): Promise<unknown> {
+    return this.requireSock().groupCreate(subject, participants);
+  }
+
+  async groupMetadata(jid: string): Promise<unknown> {
+    return this.requireSock().groupMetadata(jid);
+  }
+
+  async groupParticipantsUpdate(jid: string, participants: string[], action: GroupAction): Promise<unknown> {
+    return this.requireSock().groupParticipantsUpdate(jid, participants, action);
+  }
+
+  async groupLeave(jid: string): Promise<void> {
+    await this.requireSock().groupLeave(jid);
+  }
+
   async stop(): Promise<void> {
     this.sock?.end?.(undefined);
     this.sock = undefined;
@@ -82,7 +131,11 @@ export class WhatsAppAdapter implements PlatformAdapter {
   }
 
   async sendText(chatId: string, text: string): Promise<void> {
+    await this.requireSock().sendMessage(chatId, { text });
+  }
+
+  private requireSock(): any {
     if (!this.sock) throw new Error("Not connected");
-    await this.sock.sendMessage(chatId, { text });
+    return this.sock;
   }
 }

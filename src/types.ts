@@ -72,9 +72,51 @@ export interface AdapterContext {
 }
 
 /** Each platform implements this interface. The core knows nothing else about the platform. */
-export interface PlatformAdapter {
+export interface PlatformAdapter extends RichFeatures {
   readonly platform: Platform;
   start(ctx: AdapterContext): Promise<void>;
   stop(): Promise<void>;
   sendText(chatId: string, text: string): Promise<void>;
+}
+
+/** Identifies a message on its platform (WhatsApp: Baileys WAMessageKey). */
+export interface MessageKey {
+  id: string;
+  remoteJid?: string;
+  fromMe?: boolean;
+  participant?: string;
+}
+
+export interface MediaInput {
+  type: "image" | "video" | "audio" | "document";
+  /** Raw bytes, or a remote URL. */
+  media: Buffer | { url: string };
+  caption?: string;
+  fileName?: string;
+  mimetype?: string;
+  /** Audio only: send as a voice note. */
+  ptt?: boolean;
+}
+
+export interface PollInput {
+  name: string;
+  values: string[];
+  selectableCount?: number;
+}
+
+export type GroupAction = "add" | "remove" | "promote" | "demote";
+
+/**
+ * Optional features. An adapter implements what its platform supports;
+ * the client throws a clear error for anything else.
+ */
+export interface RichFeatures {
+  sendMedia?(chatId: string, input: MediaInput): Promise<void>;
+  react?(chatId: string, key: MessageKey, emoji: string): Promise<void>;
+  sendPoll?(chatId: string, poll: PollInput): Promise<void>;
+  deleteMessage?(chatId: string, key: MessageKey): Promise<void>;
+  groupCreate?(subject: string, participants: string[]): Promise<unknown>;
+  groupMetadata?(jid: string): Promise<unknown>;
+  groupParticipantsUpdate?(jid: string, participants: string[], action: GroupAction): Promise<unknown>;
+  groupLeave?(jid: string): Promise<void>;
 }

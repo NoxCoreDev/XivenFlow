@@ -2,6 +2,10 @@ import { createAdapter } from "./adapters/index.js";
 import { MemoryStore } from "./store.js";
 import type {
   AdapterContext,
+  GroupAction,
+  MediaInput,
+  MessageKey,
+  PollInput,
   PlatformOptions,
   AdapterEventMap,
   BridgeEventMap,
@@ -9,6 +13,7 @@ import type {
   Message,
   Platform,
   PlatformAdapter,
+  RichFeatures,
   SessionStore,
 } from "./types.js";
 
@@ -75,6 +80,48 @@ export class BridgeClient {
   async sendText(chatId: string, text: string): Promise<void> {
     if (!this.connected) throw new Error("Not connected");
     await this.adapter.sendText(chatId, text);
+  }
+
+  /** Sends an image, video, audio or document. Not every platform supports it. */
+  async sendMedia(chatId: string, input: MediaInput): Promise<void> {
+    await this.feature("sendMedia").call(this.adapter, chatId, input);
+  }
+
+  /** Reacts to a message with an emoji (empty string removes the reaction). */
+  async react(chatId: string, key: MessageKey, emoji: string): Promise<void> {
+    await this.feature("react").call(this.adapter, chatId, key, emoji);
+  }
+
+  async sendPoll(chatId: string, poll: PollInput): Promise<void> {
+    await this.feature("sendPoll").call(this.adapter, chatId, poll);
+  }
+
+  async deleteMessage(chatId: string, key: MessageKey): Promise<void> {
+    await this.feature("deleteMessage").call(this.adapter, chatId, key);
+  }
+
+  async groupCreate(subject: string, participants: string[]): Promise<unknown> {
+    return this.feature("groupCreate").call(this.adapter, subject, participants);
+  }
+
+  async groupMetadata(jid: string): Promise<unknown> {
+    return this.feature("groupMetadata").call(this.adapter, jid);
+  }
+
+  async groupParticipantsUpdate(jid: string, participants: string[], action: GroupAction): Promise<unknown> {
+    return this.feature("groupParticipantsUpdate").call(this.adapter, jid, participants, action);
+  }
+
+  async groupLeave(jid: string): Promise<void> {
+    await this.feature("groupLeave").call(this.adapter, jid);
+  }
+
+  private feature<K extends keyof RichFeatures>(name: K): NonNullable<RichFeatures[K]> {
+    const fn = this.adapter[name];
+    if (typeof fn !== "function") {
+      throw new Error(`"${name}" is not supported on ${this.platform}`);
+    }
+    return fn as NonNullable<RichFeatures[K]>;
   }
 
   /** Maps adapter events to public events. `incoming` gets a reply() helper. */
