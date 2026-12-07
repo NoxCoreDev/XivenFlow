@@ -1,70 +1,203 @@
 # @xiven/flow
 
-Bibliothèque TypeScript (Node.js 20+) pour agir comme **appareil lié** à un compte de messagerie : affichage d'un QR code ou d'un code d'appairage, puis envoi et réception de messages. Une seule API pour toutes les plateformes, un adaptateur par plateforme.
+Bibliothèque TypeScript / Node.js (20+) pour agir comme **appareil lié** sur des plateformes de messagerie. Une seule API pour toutes les plateformes, un adaptateur par plateforme.
+
+- **Telegram** : connexion par token de bot (Bot API, long polling).
+- **WhatsApp** : appareil lié (QR code ou code d'appairage), basé sur le Baileys officiel.
+- **Accès complet** : tout ce que Baileys sait faire reste disponible via `client.native`.
+
+> ⚠️ WhatsApp : l'adaptateur n'a pas encore été validé sur un compte réel. Un client non officiel peut faire bannir le compte. Voir [Avertissements](#avertissements).
+
+## Sommaire
+
+- [Installation](#installation)
+- [Démarrage rapide](#démarrage-rapide)
+- [Plateformes](#plateformes)
+- [API](#api)
+- [Accès natif à Baileys](#accès-natif-à-baileys)
+- [Architecture](#architecture)
+- [Feuille de route](#feuille-de-route)
+- [Avertissements](#avertissements)
+- [Crédits et licence](#crédits-et-licence)
+
+## Installation
+
+```bash
+npm install @xiven/flow
+```
+
+Pour WhatsApp, installer aussi le Baileys officiel :
+
+```bash
+npm install @whiskeysockets/baileys
+```
+
+Il est optionnel : sans lui, l'adaptateur WhatsApp échoue avec un message explicite, et Telegram fonctionne seul.
+
+## Démarrage rapide
+
+### Telegram
 
 ```ts
 import { BridgeClient } from "@xiven/flow";
 
-const client = new BridgeClient({ platform: "telegram", options: { token: process.env.BOT_TOKEN! } });
+const client = new BridgeClient({
+  platform: "telegram",
+  options: { token: process.env.BOT_TOKEN! }, // token de @BotFather
+});
+
+client.on("ready", (user) => console.log("Bot connecté :", user));
+client.on("message", async (m) => {
+  if (m.text === "ping") await m.reply("pong");
+});
+
+await client.connect();
+```
+
+### WhatsApp
+
+```ts
+import { BridgeClient } from "@xiven/flow";
+
+const client = new BridgeClient({
+  platform: "whatsapp",
+  options: { authDir: "./auth" }, // dossier des identifiants de session
+});
+
 client.on("qr", (qr) => console.log("Scanner ce QR :", qr));
 client.on("pairing_code", (code) => console.log("Code d'appairage :", code));
 client.on("ready", (user) => console.log("Connecté :", user));
 client.on("message", async (m) => {
   if (m.text === "ping") await m.reply("pong");
 });
+
 await client.connect();
 ```
+
+Pour l'appairage par code au lieu du QR, passer le numéro :
+
+```ts
+options: { authDir: "./auth", phoneNumber: "33612345678" }
+```
+
+Le code s'affiche alors via l'événement `pairing_code`.
 
 ## Plateformes
 
 | Plateforme | Connexion | Options | État |
 |---|---|---|---|
-| `telegram` | Token de bot (Bot API, long polling) | `{ token }` | Implémentée, testée avec une API simulée |
-| `whatsapp` | Appareil lié (QR ou code d'appairage) | `{ authDir, phoneNumber? }` | Basée sur le Baileys officiel (`@whiskeysockets/baileys`, peer dependency), **non testée sur un vrai compte** |
+| `telegram` | Token de bot | `{ token, apiBase?, pollTimeout?, fetch? }` | Implémentée, testée avec une API simulée |
+| `whatsapp` | Appareil lié (QR ou code) | `{ authDir, phoneNumber? }` | Écrite sur le Baileys officiel, **non validée sur un compte réel** |
 | `simulator` | Factice, pour les tests | — | Implémentée |
 
-Telegram n'a pas d'appairage : le token remplace le QR, donc `ready` arrive dès que `getMe` répond. Pour WhatsApp, installer `@whiskeysockets/baileys` à côté du paquet. Toutes les fonctions de Baileys restent accessibles via `adapter.native` (groupes, médias, sondages, réactions, présence, newsletters…). Le paquet ne réimplémente pas le protocole.
+Telegram n'a pas d'appairage : `ready` arrive dès que le token est accepté, sans QR.
 
-> Ne pas utiliser de forks tiers (ex. `@mdsockets/baileys` / `MD-Baileys`) : leur historique contient du code malveillant non divulgué.
+## API
 
-## Événements
+### `new BridgeClient(options)`
 
-| Événement | Charge utile | Rôle |
+| Option | Type | Description |
 |---|---|---|
-| `qr` | `string` | Données à afficher en QR code |
-| `pairing_code` | `string` | Code à saisir sur le téléphone |
-| `waiting_approval` | — | En attente de validation sur le téléphone |
-| `ready` | `User` | Appareil lié et prêt |
-| `message` | `Message` | Message entrant ; `reply(text)` répond dans le même chat |
-| `disconnected` | `string` | Connexion fermée |
+| `platform` | `"telegram" \| "whatsapp" \| "simulator"` | Plateforme à utiliser |
+| `options` | voir [Plateformes](#plateformes) | Options propres à la plateforme |
+| `store` | `SessionStore` | Stockage des identifiants (défaut : `MemoryStore`, rien n'est persisté) |
+| `adapter` | `PlatformAdapter` | Adaptateur personnalisé à la place de l'adaptateur intégré |
+
+### Méthodes
+
+| Méthode | Retour | Description |
+|---|---|---|
+| `connect()` | `Promise<void>` | Démarre la connexion. Erreur si déjà connecté. |
+| `disconnect()` | `Promise<void>` | Ferme la connexion. Émet `disconnected`. |
+| `sendText(chatId, text)` | `Promise<void>` | Envoie un message texte. Erreur si non connecté. |
+| `on(event, fn)` / `off(event, fn)` | `this` | Ajoute ou retire un écouteur. |
+| `native` | `unknown` | Handle natif de la plateforme (socket Baileys pour WhatsApp). |
+
+### Événements
+
+| Événement | Payload | Quand |
+|---|---|---|
+| `qr` | `string` | QR code à afficher (WhatsApp) |
+| `pairing_code` | `string` | Code à saisir sur le téléphone (WhatsApp, avec `phoneNumber`) |
+| `waiting_approval` | — | En attente de validation sur le téléphone (WhatsApp) |
+| `ready` | `User` (`{ id, name? }`) | Connecté et prêt |
+| `message` | `Message` | Message entrant |
+| `disconnected` | `string` | Connexion fermée, avec la raison |
 | `error` | `Error` | Erreur d'un adaptateur ou d'un écouteur |
+
+### Message
+
+```ts
+interface Message {
+  id: string;        // identifiant du message sur la plateforme
+  chatId: string;    // conversation où répondre
+  from: string;      // expéditeur
+  text?: string;     // texte, s'il y en a un
+  timestamp: number; // en millisecondes
+  reply(text: string): Promise<void>; // répond dans le même chat
+}
+```
+
+Un écouteur qui lève une erreur n'arrête pas les autres : l'erreur part dans l'événement `error`.
+
+## Accès natif à Baileys
+
+Pour WhatsApp, `client.native` (ou `adapter.native`) donne la socket Baileys complète, une fois `connect()` appelé. Toutes les fonctions de Baileys sont donc disponibles : groupes, médias, sondages, réactions, présence, newsletters, etc.
+
+```ts
+client.on("ready", async () => {
+  const sock = client.native as import("@whiskeysockets/baileys").WASocket;
+  await sock.sendMessage("33612345678@s.whatsapp.net", {
+    image: { url: "./photo.jpg" },
+    caption: "Bonjour",
+  });
+});
+```
+
+Ce qui est accessible via `native` suit l'API de Baileys, pas celle de XivenFlow : sa documentation fait foi pour ces appels.
 
 ## Architecture
 
-- `src/types.ts` : contrat commun. Chaque plateforme implémente `PlatformAdapter` (`start`, `stop`, `sendText`) et émet des événements normalisés.
-- `src/client.ts` : cœur de la bibliothèque. Il gère les écouteurs, transforme `incoming` en `message` avec `reply()`, et isole les erreurs des écouteurs.
-- `src/store.ts` : stockage des identifiants de session. `MemoryStore` ne sert qu'aux tests.
-- `src/adapters/simulator.ts` : plateforme factice sans réseau, utilisée par les tests.
+```
+src/
+  types.ts             contrat commun : PlatformAdapter, événements, Message
+  client.ts            BridgeClient : écouteurs, reply(), erreurs isolées
+  store.ts             SessionStore ; MemoryStore pour les tests uniquement
+  adapters/
+    telegram.ts        Bot API
+    whatsapp.ts        Baileys officiel
+    simulator.ts       plateforme factice, sans réseau
+```
 
-## État d'avancement
+Pour ajouter une plateforme : implémenter `PlatformAdapter` (`start`, `stop`, `sendText`) et émettre les événements via `ctx.emit`.
 
-- [x] Contrat commun et cœur du client
-- [x] Simulateur et tests
-- [ ] Stockage chiffré au repos (non implémenté : `MemoryStore` ne persiste rien)
-- [x] Adaptateur Telegram (Bot API)
-- [~] Adaptateur WhatsApp : code écrit, à valider sur un compte réel
-- [ ] Reconnexion automatique côté WhatsApp
-- [ ] Autres plateformes (ex. messagerie NOXGRAM, plus tard)
-
-## Risques et limites
-
-- **Conditions d'utilisation** : WhatsApp et la plupart des messageries interdisent les clients non officiels. Un compte peut être restreint ou banni. Pour un usage en production, préférer les API officielles (WhatsApp Business Cloud API, Telegram Bot API).
-- **Cryptographie** : les primitives viendront de bibliothèques éprouvées (libsignal, libsodium). Aucune cryptographie maison.
-- **Identifiants** : une session liée donne accès au compte. Le stockage doit être chiffré et protégé, sinon le compte est exposé.
-
-## Développement
+## Tests
 
 ```bash
 npm install
-npm test   # tests sans réseau
+npm test
 ```
+
+Les tests n'ont pas besoin de réseau : le simulateur et une API Telegram simulée suffisent.
+
+## Feuille de route
+
+- [x] Contrat commun et cœur du client
+- [x] Adaptateur Telegram
+- [x] Simulateur et tests
+- [~] Adaptateur WhatsApp : écrit, à valider sur un compte réel
+- [ ] Stockage chiffré des identifiants (aujourd'hui, le dossier `authDir` est en clair)
+- [ ] Reconnexion automatique côté WhatsApp
+- [ ] Autres plateformes
+
+## Avertissements
+
+- **WhatsApp** : les clients non officiels violent les conditions d'utilisation de WhatsApp, et un compte peut être restreint ou banni. Pour un usage en production, préférer l'API officielle WhatsApp Business Cloud API.
+- **Telegram** : le token du bot donne le contrôle du bot. Ne pas le committer ; le passer par des variables d'environnement.
+- **Identifiants** : la session WhatsApp donne accès au compte. Le dossier `authDir` doit être protégé. Le chiffrement n'est pas encore implémenté.
+- **Forks** : ne pas utiliser de forks tiers de Baileys, comme `@mdsockets/baileys` / MD-Baileys, dont l'historique contient du code malveillant non divulgué.
+
+## Crédits et licence
+
+- WhatsApp s'appuie sur [Baileys](https://github.com/WhiskeySockets/Baileys) (`@whiskeysockets/baileys`), créé par WhiskeySockets.
+- Licence : [MIT](./LICENSE).
