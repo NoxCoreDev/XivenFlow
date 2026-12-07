@@ -49,6 +49,11 @@ export class BridgeClient {
     return this;
   }
 
+  /** Underlying platform handle when the adapter exposes one (e.g. the Baileys socket for WhatsApp). */
+  get native(): unknown {
+    return (this.adapter as { native?: unknown }).native;
+  }
+
   async connect(): Promise<void> {
     if (this.connected) throw new Error("Already connected");
     this.connected = true;

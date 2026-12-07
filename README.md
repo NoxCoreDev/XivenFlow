@@ -20,10 +20,12 @@ await client.connect();
 | Plateforme | Connexion | Options | État |
 |---|---|---|---|
 | `telegram` | Token de bot (Bot API, long polling) | `{ token }` | Implémentée, testée avec une API simulée |
-| `whatsapp` | Appareil lié (QR ou code d'appairage) | `{ authDir, phoneNumber? }` | Écrite avec Baileys en peer dependency, **non testée sur un vrai compte** |
+| `whatsapp` | Appareil lié (QR ou code d'appairage) | `{ authDir, phoneNumber? }` | Basée sur le Baileys officiel (`@whiskeysockets/baileys`, peer dependency), **non testée sur un vrai compte** |
 | `simulator` | Factice, pour les tests | — | Implémentée |
 
-Telegram n'a pas d'appairage : le token remplace le QR, donc `ready` arrive dès que `getMe` répond. Pour WhatsApp, installer `@whiskeysockets/baileys` à côté du paquet.
+Telegram n'a pas d'appairage : le token remplace le QR, donc `ready` arrive dès que `getMe` répond. Pour WhatsApp, installer `@whiskeysockets/baileys` à côté du paquet. Toutes les fonctions de Baileys restent accessibles via `adapter.native` (groupes, médias, sondages, réactions, présence, newsletters…). Le paquet ne réimplémente pas le protocole.
+
+> Ne pas utiliser de forks tiers (ex. `@mdsockets/baileys` / `MD-Baileys`) : leur historique contient du code malveillant non divulgué.
 
 ## Événements
 

@@ -3,8 +3,11 @@ import type { AdapterContext, IncomingMessage, PlatformAdapter, WhatsAppOptions 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 /**
- * WhatsApp linked-device adapter, backed by @whiskeysockets/baileys (optional peer dependency).
+ * WhatsApp linked-device adapter, backed by the upstream @whiskeysockets/baileys (optional peer dependency).
  * Not verified against a live WhatsApp account yet. Using unofficial clients may get the account banned.
+ *
+ * Every Baileys feature stays available through `native`, the underlying socket (groups, media, polls,
+ * reactions, presence, newsletters...). XivenFlow only normalises the common path (text in/out).
  */
 export class WhatsAppAdapter implements PlatformAdapter {
   readonly platform = "whatsapp" as const;
@@ -12,6 +15,11 @@ export class WhatsAppAdapter implements PlatformAdapter {
   private ctx?: AdapterContext;
 
   constructor(private readonly options: WhatsAppOptions) {}
+
+  /** Full Baileys socket, for any feature not covered by the normalised API. Undefined until started. */
+  get native(): any {
+    return this.sock;
+  }
 
   async start(ctx: AdapterContext): Promise<void> {
     this.ctx = ctx;
