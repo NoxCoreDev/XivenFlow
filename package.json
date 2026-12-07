@@ -1,6 +1,6 @@
 {
   "name": "@xiven/flow",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Act as a linked device on messaging platforms: pairing (QR / code), encrypted messages, one API for every platform",
   "type": "module",
   "main": "dist/src/index.js",
@@ -28,7 +28,7 @@
     "linked-device",
     "xiven"
   ],
-  "license": "UNLICENSED",
+  "license": "MIT",
   "devDependencies": {
     "@types/node": "^22.0.0",
     "tsx": "^4.19.0",
