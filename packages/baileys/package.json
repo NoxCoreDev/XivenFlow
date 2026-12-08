@@ -1,7 +1,7 @@
 {
   "name": "@xiven/baileys",
   "type": "module",
-  "version": "7.1.1-xiven.0",
+  "version": "1.0.0",
   "description": "Xiven fork of the Baileys WhatsApp Web client",
   "keywords": [
     "whatsapp",
@@ -53,9 +53,9 @@
     "lru-cache": "^11.1.0",
     "music-metadata": "^11.16.0",
     "pino": "^9.6",
-    "protococktail": "workspace:^",
-    "@whiskeysockets/baileys-core": "workspace:^",
-    "libsignal": "workspace:^",
+    "protococktail": "workspace:*",
+    "@whiskeysockets/baileys-core": "workspace:*",
+    "libsignal": "workspace:*",
     "ws": "^8.21.0"
   },
   "devDependencies": {

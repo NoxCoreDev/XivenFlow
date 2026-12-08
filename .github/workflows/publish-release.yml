@@ -67,15 +67,15 @@ jobs:
             echo "::error::@whiskeysockets/baileys-core@${core_version} is not published on npm. Publish it first (tag baileys-core@${core_version})." >&2
             exit 1
           fi
-          npx json -I -f package.json -e "this.dependencies['@whiskeysockets/baileys-core']='^${core_version}'"
-          echo "Pinned @whiskeysockets/baileys-core -> ^${core_version}"
+          npx json -I -f package.json -e "this.dependencies['@whiskeysockets/baileys-core']='${core_version}'"
+          echo "Pinned @whiskeysockets/baileys-core -> ${core_version}"
           proto_version="$(node -p "require('../proto/package.json').version")"
           if ! npm view "protococktail@${proto_version}" version >/dev/null 2>&1; then
             echo "::error::protococktail@${proto_version} is not published on npm. Publish it first (tag protococktail@${proto_version})." >&2
             exit 1
           fi
-          npx json -I -f package.json -e "this.dependencies['protococktail']='^${proto_version}'"
-          echo "Pinned protococktail -> ^${proto_version}"
+          npx json -I -f package.json -e "this.dependencies['protococktail']='${proto_version}'"
+          echo "Pinned protococktail -> ${proto_version}"
 
           libsignal_version="$(node -p "require('../libsignal/package.json').version")"
           # Same for libsignal: tag libsignal@${libsignal_version} first.
@@ -83,8 +83,8 @@ jobs:
             echo "::error::libsignal@${libsignal_version} is not published on npm. Publish it first (tag libsignal@${libsignal_version})." >&2
             exit 1
           fi
-          npx json -I -f package.json -e "this.dependencies['libsignal']='^${libsignal_version}'"
-          echo "Pinned libsignal -> ^${libsignal_version}"
+          npx json -I -f package.json -e "this.dependencies['libsignal']='${libsignal_version}'"
+          echo "Pinned libsignal -> ${libsignal_version}"
 
       # Check the candidate on every release. Compare against the previous Xiven release
       # only after the first version has been published under this scope.
@@ -93,8 +93,8 @@ jobs:
         run: |
           node scripts/api-gate/check.mjs --work-dir "$RUNNER_TEMP/api-gate"
           tarball="$(ls "$RUNNER_TEMP"/api-gate/candidate/pack/*.tgz)"
-          if npm view @xiven/baileys@xiven version >/dev/null 2>&1; then
-            node scripts/api-gate/check.mjs --work-dir "$RUNNER_TEMP/api-gate" --baseline @xiven/baileys@xiven --candidate "$tarball"
+          if npm view @xiven/baileys@latest version >/dev/null 2>&1; then
+            node scripts/api-gate/check.mjs --work-dir "$RUNNER_TEMP/api-gate" --baseline @xiven/baileys@latest --candidate "$tarball"
           else
             echo "No prior @xiven/baileys xiven-tag release; skipping baseline comparison for the first release."
           fi

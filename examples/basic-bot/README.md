@@ -14,21 +14,19 @@ pnpm build
 cd packages/baileys
 pnpm pack
 cd ../../examples/basic-bot
-npm install ../../packages/baileys/xiven-baileys-7.1.1-xiven.0.tgz
+npm install ../../packages/baileys/xiven-baileys-1.0.0.tgz
 npm install
 npm start
 ```
 
 The core build requires the repository's Rust toolchain, `wasm-pack`, and `wasm-opt` from Binaryen.
 
-If the generated tarball has a different filename, use that filename in the install command.
-
 ## Use the published npm version
 
-After the `@xiven/baileys` prerelease has been published with the `xiven` dist-tag:
+After `@xiven/baileys@1.0.0` has been published:
 
 ```bash
-npm install @xiven/baileys@xiven
+npm install @xiven/baileys@1.0.0
 npm install
 npm start
 ```
