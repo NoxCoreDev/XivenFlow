@@ -75,6 +75,17 @@ client.on("message", async (m) => {
 await client.connect();
 ```
 
+Options WhatsApp :
+
+| Option | Défaut | Rôle |
+|---|---|---|
+| `authDir` | — | Dossier des identifiants (obligatoire) |
+| `passphrase` | — | Si défini, les identifiants sont chiffrés au repos (AES-256-GCM, clé dérivée par scrypt) |
+| `phoneNumber` | — | Appairage par code au lieu du QR |
+| `reconnect` | `true` | Reconnexion automatique avec backoff (1 s → 30 s) |
+
+Avec `passphrase`, le même mot de passe est nécessaire à chaque démarrage. Sans lui, la session est perdue.
+
 Pour l'appairage par code au lieu du QR, passer le numéro :
 
 ```ts
@@ -155,10 +166,19 @@ Ces méthodes passent par la socket Baileys. Sur une plateforme qui ne les suppo
 | `groupMetadata(jid)` | Lit les infos d'un groupe. |
 | `groupParticipantsUpdate(jid, participants, action)` | `action` : `"add"`, `"remove"`, `"promote"`, `"demote"`. |
 | `groupLeave(jid)` | Quitte un groupe. |
+| `communityCreate(subject, body)` / `communityLeave(id)` | Crée ou quitte une communauté. |
+| `newsletterCreate(name, description?)` / `newsletterMetadata(type, key)` | Crée une chaîne, lit ses infos. |
+| `newsletterFollow(jid)` / `newsletterUnfollow(jid)` / `newsletterDelete(jid)` | Suit, ne suit plus, supprime une chaîne. |
+| `sendPresence(type, toJid?)` | `available`, `unavailable`, `composing`, `recording`, `paused`. |
+| `updateProfileName(name)` / `updateProfileStatus(text)` | Modifie le nom ou le statut du compte. |
+| `profilePictureUrl(jid, type?)` | URL de la photo de profil. |
+| `fetchStatus(...jids)` | Lit les statuts (textes "à propos") de contacts. |
+| `onWhatsApp(...numbers)` | Vérifie quels numéros ont un compte WhatsApp. |
+| `updateBlockStatus(jid, "block" \| "unblock")` / `fetchBlocklist()` | Bloque, débloque, liste les bloqués. |
 
 `key` est un `MessageKey` : `{ id, remoteJid?, fromMe?, participant? }`.
 
-Pour tout le reste (communautés, newsletters, appels, statuts, présence, profil…), utiliser `client.native`.
+Pour tout le reste (appels, statuts à publier, historique, fonctions business…), utiliser `client.native`.
 
 ## Accès natif à Baileys
 
@@ -183,9 +203,11 @@ src/
   types.ts             contrat commun : PlatformAdapter, événements, Message
   client.ts            BridgeClient : écouteurs, reply(), erreurs isolées
   store.ts             SessionStore ; MemoryStore pour les tests uniquement
+  encrypted-store.ts   SessionStore chiffré (AES-256-GCM, scrypt)
   adapters/
     telegram.ts        Bot API
-    whatsapp.ts        Baileys officiel
+    whatsapp.ts        Baileys officiel : pairing, reconnexion, API commune
+    whatsapp-auth.ts   état d'authentification Baileys adossé à un SessionStore
     simulator.ts       plateforme factice, sans réseau
 ```
 
@@ -206,16 +228,16 @@ Les tests n'ont pas besoin de réseau : le simulateur et une API Telegram simul�
 - [x] Adaptateur Telegram
 - [x] Simulateur et tests
 - [~] Adaptateur WhatsApp : écrit, à valider sur un compte réel
-- [ ] Stockage chiffré des identifiants (aujourd'hui, le dossier `authDir` est en clair)
-- [ ] Reconnexion automatique côté WhatsApp
-- [ ] Communautés, newsletters, statuts, appels : pour l'instant via `client.native`
+- [x] Stockage chiffré des identifiants (`passphrase`) : tests unitaires du stockage
+- [x] Reconnexion automatique côté WhatsApp : non testée contre un vrai serveur
+- [ ] Appels, publication de statuts, historique de messages, fonctions business : via `client.native`
 - [ ] Autres plateformes
 
 ## Avertissements
 
 - **WhatsApp** : les clients non officiels violent les conditions d'utilisation de WhatsApp, et un compte peut être restreint ou banni. Pour un usage en production, préférer l'API officielle WhatsApp Business Cloud API.
 - **Telegram** : le token du bot donne le contrôle du bot. Ne pas le committer ; le passer par des variables d'environnement.
-- **Identifiants** : la session WhatsApp donne accès au compte. Le dossier `authDir` doit être protégé. Le chiffrement n'est pas encore implémenté.
+- **Identifiants** : la session WhatsApp donne accès au compte. Utiliser `passphrase` et protéger le dossier `authDir`. Sans `passphrase`, les identifiants sont en clair.
 - **Forks** : ne pas utiliser de forks tiers de Baileys, comme `@mdsockets/baileys` / MD-Baileys, dont l'historique contient du code malveillant non divulgué.
 
 ## Crédits et licence

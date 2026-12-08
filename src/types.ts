@@ -11,8 +11,12 @@ export interface TelegramOptions {
 }
 
 export interface WhatsAppOptions {
-  /** Directory where the linked-device credentials are stored (NOT encrypted yet). */
+  /** Directory where the linked-device credentials are stored. */
   authDir: string;
+  /** If set, credentials are encrypted at rest (AES-256-GCM) with this passphrase. Keep it secret. */
+  passphrase?: string;
+  /** Reconnect automatically after a dropped connection. Default: true. */
+  reconnect?: boolean;
   /** If set, a pairing code is requested for this number instead of showing a QR code. */
   phoneNumber?: string;
 }
@@ -106,6 +110,10 @@ export interface PollInput {
 
 export type GroupAction = "add" | "remove" | "promote" | "demote";
 
+export type PresenceType = "available" | "unavailable" | "composing" | "recording" | "paused";
+
+export type BlockAction = "block" | "unblock";
+
 /**
  * Optional features. An adapter implements what its platform supports;
  * the client throws a clear error for anything else.
@@ -119,4 +127,19 @@ export interface RichFeatures {
   groupMetadata?(jid: string): Promise<unknown>;
   groupParticipantsUpdate?(jid: string, participants: string[], action: GroupAction): Promise<unknown>;
   groupLeave?(jid: string): Promise<void>;
+  communityCreate?(subject: string, body: string): Promise<unknown>;
+  communityLeave?(id: string): Promise<void>;
+  newsletterCreate?(name: string, description?: string): Promise<unknown>;
+  newsletterMetadata?(type: "invite" | "jid", key: string): Promise<unknown>;
+  newsletterFollow?(jid: string): Promise<void>;
+  newsletterUnfollow?(jid: string): Promise<void>;
+  newsletterDelete?(jid: string): Promise<void>;
+  sendPresence?(type: PresenceType, toJid?: string): Promise<void>;
+  updateProfileName?(name: string): Promise<void>;
+  updateProfileStatus?(text: string): Promise<void>;
+  profilePictureUrl?(jid: string, type?: "preview" | "image"): Promise<string | undefined>;
+  fetchStatus?(...jids: string[]): Promise<unknown>;
+  onWhatsApp?(...numbers: string[]): Promise<unknown>;
+  updateBlockStatus?(jid: string, action: BlockAction): Promise<void>;
+  fetchBlocklist?(): Promise<string[]>;
 }

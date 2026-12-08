@@ -2,7 +2,9 @@ import { createAdapter } from "./adapters/index.js";
 import { MemoryStore } from "./store.js";
 import type {
   AdapterContext,
+  BlockAction,
   GroupAction,
+  PresenceType,
   MediaInput,
   MessageKey,
   PollInput,
@@ -114,6 +116,70 @@ export class BridgeClient {
 
   async groupLeave(jid: string): Promise<void> {
     await this.feature("groupLeave").call(this.adapter, jid);
+  }
+
+  /** Creates a community. */
+  async communityCreate(subject: string, body: string): Promise<unknown> {
+    return this.feature("communityCreate").call(this.adapter, subject, body);
+  }
+
+  async communityLeave(id: string): Promise<void> {
+    await this.feature("communityLeave").call(this.adapter, id);
+  }
+
+  /** Creates a newsletter (channel). */
+  async newsletterCreate(name: string, description?: string): Promise<unknown> {
+    return this.feature("newsletterCreate").call(this.adapter, name, description);
+  }
+
+  async newsletterMetadata(type: "invite" | "jid", key: string): Promise<unknown> {
+    return this.feature("newsletterMetadata").call(this.adapter, type, key);
+  }
+
+  async newsletterFollow(jid: string): Promise<void> {
+    await this.feature("newsletterFollow").call(this.adapter, jid);
+  }
+
+  async newsletterUnfollow(jid: string): Promise<void> {
+    await this.feature("newsletterUnfollow").call(this.adapter, jid);
+  }
+
+  async newsletterDelete(jid: string): Promise<void> {
+    await this.feature("newsletterDelete").call(this.adapter, jid);
+  }
+
+  /** Sends a presence update (online, typing, recording...). */
+  async sendPresence(type: PresenceType, toJid?: string): Promise<void> {
+    await this.feature("sendPresence").call(this.adapter, type, toJid);
+  }
+
+  async updateProfileName(name: string): Promise<void> {
+    await this.feature("updateProfileName").call(this.adapter, name);
+  }
+
+  async updateProfileStatus(text: string): Promise<void> {
+    await this.feature("updateProfileStatus").call(this.adapter, text);
+  }
+
+  async profilePictureUrl(jid: string, type: "preview" | "image" = "preview"): Promise<string | undefined> {
+    return this.feature("profilePictureUrl").call(this.adapter, jid, type);
+  }
+
+  async fetchStatus(...jids: string[]): Promise<unknown> {
+    return this.feature("fetchStatus").call(this.adapter, ...jids);
+  }
+
+  /** Checks which numbers have an account. */
+  async onWhatsApp(...numbers: string[]): Promise<unknown> {
+    return this.feature("onWhatsApp").call(this.adapter, ...numbers);
+  }
+
+  async updateBlockStatus(jid: string, action: BlockAction): Promise<void> {
+    await this.feature("updateBlockStatus").call(this.adapter, jid, action);
+  }
+
+  async fetchBlocklist(): Promise<string[]> {
+    return this.feature("fetchBlocklist").call(this.adapter);
   }
 
   private feature<K extends keyof RichFeatures>(name: K): NonNullable<RichFeatures[K]> {

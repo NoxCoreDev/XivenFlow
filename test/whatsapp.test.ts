@@ -17,6 +17,10 @@ function fakeSock() {
     groupMetadata: record("groupMetadata"),
     groupParticipantsUpdate: record("groupParticipantsUpdate"),
     groupLeave: record("groupLeave"),
+    communityCreate: record("communityCreate"),
+    sendPresenceUpdate: record("sendPresenceUpdate"),
+    fetchBlocklist: record("fetchBlocklist"),
+    updateBlockStatus: record("updateBlockStatus"),
   };
 }
 
@@ -73,4 +77,16 @@ test("telegram: rich features are refused with a clear error", async () => {
 test("whatsapp: calls before connect fail clearly", async () => {
   const client = new BridgeClient({ platform: "whatsapp", options: { authDir: "/tmp/unused" }, adapter: new WhatsAppAdapter({ authDir: "/tmp/unused" }) });
   await assert.rejects(client.sendMedia("c", { type: "image", media: Buffer.from([]) }), /Not connected/);
+});
+
+test("whatsapp: community, presence and block calls delegate to the socket", async () => {
+  const { client, sock } = connected();
+  await client.communityCreate("Club", "Bienvenue");
+  await client.sendPresence("composing", "c@s.whatsapp.net");
+  await client.updateBlockStatus("x@s.whatsapp.net", "block");
+  await client.fetchBlocklist();
+  assert.deepEqual(sock.calls[0].args, ["Club", "Bienvenue"]);
+  assert.deepEqual(sock.calls[1].args, ["composing", "c@s.whatsapp.net"]);
+  assert.deepEqual(sock.calls[2].args, ["x@s.whatsapp.net", "block"]);
+  assert.equal(sock.calls[3].fn, "fetchBlocklist");
 });
