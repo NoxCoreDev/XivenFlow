@@ -51,8 +51,8 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "Publishing with dist-tag: $tag"
 
-      - name: Build baileys
-        run: pnpm --filter baileys build
+      - name: Build Xiven Baileys
+        run: pnpm --filter @xiven/baileys build
 
       # npm publish does NOT rewrite the `workspace:` protocol (only pnpm/yarn do) and the
       # root has no `workspaces` field, so the published manifest would keep `workspace:^`
@@ -86,26 +86,22 @@ jobs:
           npx json -I -f package.json -e "this.dependencies['libsignal']='^${libsignal_version}'"
           echo "Pinned libsignal -> ^${libsignal_version}"
 
-      # Zero breaking changes: the tarball about to be published must keep everything the pinned
-      # baseline (scripts/api-gate/config.json) and the current `latest` offered.
-      # See packages/baileys/scripts/api-gate/README.md.
+      # Check the candidate on every release. Compare against the previous Xiven release
+      # only after the first version has been published under this scope.
       - name: API gate
         working-directory: packages/baileys
         run: |
           node scripts/api-gate/check.mjs --work-dir "$RUNNER_TEMP/api-gate"
           tarball="$(ls "$RUNNER_TEMP"/api-gate/candidate/pack/*.tgz)"
-          node scripts/api-gate/check.mjs --work-dir "$RUNNER_TEMP/api-gate" --baseline baileys@latest --candidate "$tarball"
+          if npm view @xiven/baileys@xiven version >/dev/null 2>&1; then
+            node scripts/api-gate/check.mjs --work-dir "$RUNNER_TEMP/api-gate" --baseline @xiven/baileys@xiven --candidate "$tarball"
+          else
+            echo "No prior @xiven/baileys xiven-tag release; skipping baseline comparison for the first release."
+          fi
 
-      - name: Publish in NPM (as `baileys`)
+      - name: Publish Xiven Baileys to npm
         working-directory: packages/baileys
         run: npm publish --access public --provenance --tag ${{ steps.dist_tag.outputs.tag }}
-
-      - name: Publish in NPM (whiskeysockets scope)
-        working-directory: packages/baileys
-        run: |
-          npx json -I -f package.json -e "this.name='@whiskeysockets/baileys'"
-          npm publish --access public --provenance --tag ${{ steps.dist_tag.outputs.tag }}
-          npx json -I -f package.json -e "this.name='baileys'"
 
       - name: Generate Changelog
         id: generate_changelog
@@ -135,7 +131,7 @@ jobs:
           name: ${{ github.ref_name }}
           body: ${{ steps.generate_changelog.outputs.changelog }}
           draft: false
-          prerelease: false
+          prerelease: ${{ contains(github.ref_name, '-') }}
           files: >
             packages/baileys/baileys.tgz
           gzip: folders

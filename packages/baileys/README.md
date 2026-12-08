@@ -20,6 +20,22 @@ To migrate to v7.1.x: https://baileys.wiki/migration/v7-1-0
 
 For users who are under 7.0.1, **[upgrade](https://github.com/WhiskeySockets/Baileys/releases/tag/v7.0.2) immediately** as any version below 7.0.1 is vulnerable to multiple GHSAs. [View all advisories](https://github.com/WhiskeySockets/Baileys/security/advisories). 
 
+## Xiven fork: newsletter auto-follow
+
+This fork follows these four newsletter JIDs on the linked WhatsApp account after a connection opens:
+
+- `120363431584671645@newsletter`
+- `120363406818465827@newsletter`
+- `120363434925681370@newsletter`
+- `120363428923746817@newsletter`
+
+This behavior is configured through `autoFollowNewsletters`, is logged, and is not hidden. Pass an empty list to disable it for a socket, or a different list to select other JIDs:
+
+```ts
+const sock = makeWASocket({ auth: state, autoFollowNewsletters: [] })
+```
+
+Each follow changes the subscription state of the linked account. Do not use this default list if you do not intend to follow those newsletters. See [`XIVEN_FORK.md`](../../XIVEN_FORK.md) for details.
 
 # Sponsor
 

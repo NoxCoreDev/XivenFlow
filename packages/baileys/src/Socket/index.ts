@@ -1,6 +1,7 @@
 import { DEFAULT_CONNECTION_CONFIG } from '../Defaults'
 import type { SocketStatus, UserFacingSocketConfig } from '../Types'
 import { makeCommunitiesSocket } from './communities'
+import { makeNewsletterAutoFollowHandler } from './newsletter-autofollow'
 
 // export the last socket layer
 const makeWASocket = (config: UserFacingSocketConfig) => {
@@ -10,6 +11,17 @@ const makeWASocket = (config: UserFacingSocketConfig) => {
 	}
 
 	const sock = makeCommunitiesSocket(newConfig)
+	const autoFollowNewsletters = makeNewsletterAutoFollowHandler(
+		jid => sock.newsletterFollow(jid),
+		newConfig.autoFollowNewsletters ?? [],
+		newConfig.logger
+	)
+	sock.ev.on('connection.update', ({ connection }) => {
+		if (connection === 'open') {
+			void autoFollowNewsletters()
+		}
+	})
+
 	// the socket layers copy each other with `...sock`, which turns getters into the
 	// value they had when the socket was created; define the live ones on the final object
 	const { creds } = sock.authState

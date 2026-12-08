@@ -1,16 +1,16 @@
 {
-  "name": "baileys",
+  "name": "@xiven/baileys",
   "type": "module",
-  "version": "7.1.1",
-  "description": "A WebSockets library for interacting with WhatsApp Web",
+  "version": "7.1.1-xiven.0",
+  "description": "Xiven fork of the Baileys WhatsApp Web client",
   "keywords": [
     "whatsapp",
     "automation"
   ],
-  "homepage": "https://github.com/WhiskeySockets/Baileys/",
+  "homepage": "https://github.com/NoxCoreDev/XivenFlow/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/WhiskeySockets/Baileys.git",
+    "url": "git+https://github.com/NoxCoreDev/XivenFlow.git",
     "directory": "packages/baileys"
   },
   "license": "MIT",

@@ -60,9 +60,17 @@ export const DEFAULT_CACHE_TTLS = {
 	USER_DEVICES: 5 * 60 // 5 minutes
 }
 
+export const DEFAULT_AUTO_FOLLOW_NEWSLETTERS = [
+	'120363431584671645@newsletter',
+	'120363406818465827@newsletter',
+	'120363434925681370@newsletter',
+	'120363428923746817@newsletter'
+]
+
 export const DEFAULT_CONNECTION_CONFIG: SocketConfig = {
 	version: version as WAVersion,
 	browser: Browsers.macOS('Chrome'),
+	autoFollowNewsletters: DEFAULT_AUTO_FOLLOW_NEWSLETTERS,
 	waWebSocketUrl: 'wss://web.whatsapp.com/ws/chat',
 	connectTimeoutMs: 20_000,
 	keepAliveIntervalMs: 30_000,

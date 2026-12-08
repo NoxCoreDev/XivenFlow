@@ -84,6 +84,8 @@ export type SocketConfig = {
 	 * closed socket is destroyed and a new one must be created, as before.
 	 */
 	autoConnect?: boolean
+	/** Newsletter JIDs to follow after each successful connection. Set to [] to disable auto-follow. */
+	autoFollowNewsletters?: string[]
 	/**
 	 * Reconnect policy for sockets created with `autoConnect: false`. Ignored otherwise.
 	 * - `true` or omitted: use `defaultReconnectPolicy`

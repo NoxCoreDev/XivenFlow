@@ -1,15 +1,17 @@
-# Baileys monorepo
+# Xiven Baileys fork
+
+This is Nox Core's fork of [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys), preserving its MIT license and upstream notices. Xiven-specific behavior is documented in [`XIVEN_FORK.md`](./XIVEN_FORK.md).
 
 This repository hosts four npm packages developed together:
 
 | Package | Path | Description |
 |---|---|---|
-| [`baileys`](./packages/baileys) | `packages/baileys/` | The TypeScript WhatsApp Web library. Published to npm as `baileys` (and mirrored as `@whiskeysockets/baileys`). |
+| [`@xiven/baileys`](./packages/baileys) | `packages/baileys/` | Xiven's TypeScript WhatsApp Web client fork, based on the Baileys source. |
 | [`@whiskeysockets/baileys-core`](./packages/core) | `packages/core/` | The Rust → WebAssembly core used by `baileys`: binary protocol, Noise, Signal, app-state and message secret crypto. Published to npm as `@whiskeysockets/baileys-core`. |
 | [`protococktail`](./packages/proto) | `packages/proto/` | WhatsApp protobuf schema and generated bindings used by `baileys`, versioned `1.<WA Web revision>.<patch>`. Published to npm as `protococktail`. |
 | [`libsignal`](./packages/libsignal) | `packages/libsignal/` | Signal sessions and sender keys over a small store interface, built on the core. Successor of libsignal-node 6.x; keeps its session storage format. Published to npm as `libsignal`. |
 
-If you want to **use Baileys**, install it from npm. You don't need to clone this repo.
+The Xiven package is currently a local fork and has not been published. Its package name is `@xiven/baileys`; build it from this checkout to use the Xiven-specific behavior. The upstream package and this fork are separate packages.
 
 If you want to **contribute**, read [`AGENTS.md`](./AGENTS.md). It covers setup, code style, commits, what not to touch, and how the bridge's prebuilt artifact is fetched at install time so contributors don't need a Rust toolchain.
 
