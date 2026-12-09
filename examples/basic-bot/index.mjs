@@ -18,6 +18,13 @@ function showBanner() {
 showBanner()
 
 const { state, saveCreds } = await useMultiFileAuthState('./auth')
+if (!state.creds.registered && state.creds.pairingCode) {
+
+  delete state.creds.me
+  delete state.creds.pairingCode
+  await saveCreds()
+  console.log(`${colors.yellow}Cleared an incomplete pairing attempt. Requesting a fresh code.${colors.reset}`)
+}
 let phoneNumber
 if (!state.creds.registered) {
   const terminal = createInterface({ input: stdin, output: stdout })

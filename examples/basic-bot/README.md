@@ -14,7 +14,7 @@ npm install @xiven/baileys@1.0.0
 npm start
 ```
 
-On the first run, enter the WhatsApp number in international format using digits only, including the country code (for example, `33612345678`). The pairing code appears immediately after you press Enter. In WhatsApp, open **Linked devices → Link a device → Link with phone number**, then enter the code. Keep it private.
+On each unregistered start, the bot asks for the WhatsApp number once. Enter the country code and number; `+` signs, spaces, and punctuation are stripped automatically. The pairing code appears after you press Enter. In WhatsApp, open **Linked devices → Link a device → Link with phone number**, then enter the fresh code immediately. Keep it private.
 
 The session is saved in `auth/`. Later starts reuse it. To connect a different WhatsApp account, stop the bot, back up anything you need, then remove `auth/` and start again.
 
@@ -57,7 +57,7 @@ If your checkout is elsewhere, replace `~/Xivenbails` with its actual path. If `
 
 ## Recover from `device_removed` / 401
 
-`device_removed` means WhatsApp revoked that linked-device session. Stop the bot, back up its settings, remove only the saved authentication directory, then start it and pair again:
+`device_removed` means WhatsApp revoked that linked-device session. Stop the bot, back up its settings, remove only the saved authentication directory, then start it and pair again. If pairing expires with a `408`, the bot clears an incomplete, unregistered pairing state at the next start and asks for a fresh number and code.
 
 ```bash
 cd ~/Xivenbails/examples/basic-bot
