@@ -13,8 +13,8 @@ Connecte-toi sur [npmjs.com](https://www.npmjs.com/) et vérifie que ton compte 
 Dans un terminal, clone le dépôt et lance ces commandes. La compilation du core demande Rust, `wasm-pack` et `wasm-opt` de Binaryen.
 
 ```bash
-git clone https://github.com/NoxCoreDev/XivenFlow.git
-cd XivenFlow
+git clone https://github.com/NoxCoreDev/Xivenbails.git
+cd Xivenbails
 corepack enable
 pnpm install --frozen-lockfile
 pnpm --filter @whiskeysockets/baileys-core build
@@ -51,7 +51,7 @@ Tu dois voir `1.0.0` et le tag `latest`.
 Sur la page npm du paquet, ouvre **Settings → Trusted Publisher**, puis ajoute **GitHub Actions** avec ces valeurs :
 
 - Organization or user : `NoxCoreDev`
-- Repository : `XivenFlow`
+- Repository : `Xivenbails`
 - Workflow filename : `publish-release.yml` (le nom du fichier seulement)
 - Environment : vide
 - Autoriser la publication directe avec `npm publish`

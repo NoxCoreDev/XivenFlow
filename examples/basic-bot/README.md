@@ -5,8 +5,8 @@ Ce bot se connecte à WhatsApp avec un code de jumelage et répond `pong` au mes
 ## Tester avec le paquet npm publié
 
 ```bash
-git clone https://github.com/NoxCoreDev/XivenFlow.git
-cd XivenFlow/examples/basic-bot
+git clone https://github.com/NoxCoreDev/Xivenbails.git
+cd Xivenbails/examples/basic-bot
 npm install @xiven/baileys@1.0.0
 npm install
 npm start

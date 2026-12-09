@@ -7,10 +7,10 @@
     "whatsapp",
     "automation"
   ],
-  "homepage": "https://github.com/NoxCoreDev/XivenFlow/",
+  "homepage": "https://github.com/NoxCoreDev/Xivenbails/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/NoxCoreDev/XivenFlow.git",
+    "url": "git+https://github.com/NoxCoreDev/Xivenbails.git",
     "directory": "packages/baileys"
   },
   "license": "MIT",
