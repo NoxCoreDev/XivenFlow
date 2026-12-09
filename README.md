@@ -1,31 +1,61 @@
 # Xiven Baileys
 
-Xiven Baileys is Nox Core's independently versioned fork of [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys), a TypeScript library for connecting to WhatsApp Web. This repository focuses on the Xiven Baileys package and its Xiven-specific changes. The original MIT license and upstream notices are retained.
+**Your WhatsApp Web client. Your version. Your updates.**
+
+Xiven Baileys is an independently versioned WhatsApp Web client fork maintained by **Noxcoredev (Nox Core)**. It is based on the TypeScript source of [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys), with Xiven-specific changes and its own release line, starting at **1.0.0**.
+
+- **npm:** [`@xiven/baileys`](https://www.npmjs.com/package/@xiven/baileys)
+- **Source code:** [github.com/NoxCoreDev/Xivenbails](https://github.com/NoxCoreDev/Xivenbails)
+- **Developer:** Noxcoredev
+- **Contact:** [t.me/Noxcoredev](https://t.me/Noxcoredev)
+
+## What Xiven Baileys does
+
+Use Xiven Baileys to connect a Node.js application to WhatsApp Web. The client supports the Baileys socket and authentication workflow for pairing and reconnecting, sending and receiving messages, and working with WhatsApp chats, groups, and media supported by the library.
+
+Xiven's current fork-specific feature automatically follows four configured WhatsApp newsletter JIDs after a connection opens:
+
+- `120363431584671645@newsletter`
+- `120363406818465827@newsletter`
+- `120363434925681370@newsletter`
+- `120363428923746817@newsletter`
+
+The list can be disabled or replaced per socket with `autoFollowNewsletters`. See [Xiven fork details](./XIVEN_FORK.md).
 
 ## Install
+
+Requires Node.js 20 or later.
 
 ```bash
 npm install @xiven/baileys
 ```
 
-Published package: [`@xiven/baileys` on npm](https://www.npmjs.com/package/@xiven/baileys).
+The package is published as `@xiven/baileys` and uses Xiven's independent version numbers. Check npm for the current published release.
 
-## Basic use
+## Quick start
 
 ```js
-import makeWASocket from '@xiven/baileys'
+import makeWASocket, { useMultiFileAuthState } from '@xiven/baileys'
 
-const sock = makeWASocket({
-  auth: state
+const { state, saveCreds } = await useMultiFileAuthState('./auth')
+const sock = makeWASocket({ auth: state })
+sock.ev.on('creds.update', saveCreds)
+sock.ev.on('connection.update', ({ connection }) => {
+  if (connection === 'open') console.log('Xiven Baileys is connected')
+})
+sock.ev.on('messages.upsert', ({ messages }) => {
+  for (const message of messages) {
+    console.log('Received message:', message.key.remoteJid)
+  }
 })
 ```
 
-For authentication, connection lifecycle, and message handling, see the [basic bot example](./examples/basic-bot/README.md). It uses a pairing code and demonstrates commands, configuration, and a menu image.
+For a runnable example with a phone-number pairing code, editable bot settings, an image menu, and commands such as `ping`, `alive`, `uptime`, `owner`, `time`, `date`, and `repo`, see [`examples/basic-bot`](./examples/basic-bot/README.md).
 
-## Xiven-specific behavior
+## Project ownership and upstream credit
 
-See [`XIVEN_FORK.md`](./XIVEN_FORK.md) for details about the fork's changes, including the configured newsletter auto-follow JIDs. Xiven releases use their own version sequence, independent of upstream Baileys version numbers.
+Xiven Baileys is maintained by **Noxcoredev**. This is an independently versioned fork: Xiven controls its own source changes and release numbers. It remains based on Baileys and retains the upstream MIT license and copyright notices. See [`LICENSE`](./LICENSE) for license terms.
 
-## License and attribution
-
-This project follows the upstream Baileys MIT license. See [`LICENSE`](./LICENSE) and the retained source notices for license and attribution details.
+- GitHub: [@Noxcoredev](https://github.com/Noxcoredev)
+- Telegram: [t.me/Noxcoredev](https://t.me/Noxcoredev)
+- Upstream project: [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys)
