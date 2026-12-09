@@ -4,6 +4,6 @@ export default {
   ownerName: 'Noxcoredev',
   ownerNumber: '', // Country code + number, digits only; used by the owner command.
   prefix: '.', // Commands also work without this prefix.
-  pairingCode: '', // Empty = generated code; otherwise exactly 8 characters, e.g. 'XIVENNOX'.
+  pairingCode: 'XIVENNOX', // Exactly 8 characters; shown as XIVE-NNOX.
   menuImage: 'https://i.imgur.com/BuYPdvC.jpeg'
 }

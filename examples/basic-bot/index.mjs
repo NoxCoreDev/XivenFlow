@@ -41,12 +41,15 @@ sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
       console.log(`\n${colors.yellow}Pairing code: ${code.slice(0, 4)}-${code.slice(4)}${colors.reset}`)
       console.log('On WhatsApp: Linked devices > Link a device > Link with phone number. Keep this code private.\n')
     } catch (error) {
-      console.error('Could not request pairing code:', error.message)
+      console.error('Could not request pairing code:', error.message, error?.output?.statusCode ?? error?.data ?? '')
       await sock.end(error instanceof Error ? error : undefined)
     }
   }
   if (connection === 'open') console.log(`${colors.green}${config.botName} is connected. Send .help to see commands.${colors.reset}`)
-  if (connection === 'close') console.error('WhatsApp connection closed:', lastDisconnect?.error?.message ?? 'unknown reason')
+  if (connection === 'close') {
+    const error = lastDisconnect?.error
+    console.error('WhatsApp connection closed:', error?.message ?? 'unknown reason', error?.output?.statusCode ?? error?.data?.reason ?? '')
+  }
 })
 
 function unwrapMessage(message) {
@@ -107,6 +110,6 @@ sock.ev.on('messages.upsert', async ({ messages, type }) => {
 })
 
 try { await sock.connect() } catch (error) {
-  console.error('Could not connect to WhatsApp:', error.message ?? error)
+  console.error('Could not connect to WhatsApp:', error?.message ?? error, error?.output?.statusCode ?? error?.data?.reason ?? '')
   process.exitCode = 1
 }

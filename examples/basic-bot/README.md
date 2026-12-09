@@ -20,7 +20,7 @@ The session is saved in `auth/`. Later starts reuse it. To connect a different W
 
 ## Configure the bot
 
-Edit `config.mjs` to set `botName`, `ownerName`, `ownerNumber`, `prefix`, `pairingCode`, and `menuImage`. A custom pairing code must be exactly eight letters or digits; for example, `XIVENNOX` is displayed as `XIVE-NNOX`. Leave it empty to let Baileys generate a code.
+Edit `config.mjs` to set `botName`, `ownerName`, `ownerNumber`, `prefix`, `pairingCode`, and `menuImage`. The default custom pairing code is `XIVENNOX`, displayed as `XIVE-NNOX`. A custom code must contain exactly eight letters or digits. Leave `pairingCode` empty to let Baileys generate a code. The code is requested only while registering a fresh, unregistered session; an existing saved session will not request a new pairing code.
 
 ## Commands
 
