@@ -1,38 +1,21 @@
-# Basic Xiven Baileys bot
+# Bot minimal Xiven Baileys
 
-This minimal bot prints the WhatsApp pairing QR code in the terminal and replies `pong` to incoming `ping` messages.
+Ce bot se connecte à WhatsApp avec un code de jumelage et répond `pong` au message `ping`.
 
-## Use the local fork tarball
-
-From the repository root, build and pack the library:
+## Tester avec le paquet npm publié
 
 ```bash
-corepack enable
-pnpm install --frozen-lockfile
-pnpm --filter @whiskeysockets/baileys-core build
-pnpm build
-cd packages/baileys
-pnpm pack
-cd ../../examples/basic-bot
-npm install ../../packages/baileys/xiven-baileys-1.0.0.tgz
-npm install
-npm start
-```
-
-The core build requires the repository's Rust toolchain, `wasm-pack`, and `wasm-opt` from Binaryen.
-
-## Use the published npm version
-
-After `@xiven/baileys@1.0.0` has been published:
-
-```bash
+git clone https://github.com/NoxCoreDev/XivenFlow.git
+cd XivenFlow/examples/basic-bot
 npm install @xiven/baileys@1.0.0
 npm install
 npm start
 ```
 
-Scan the displayed QR code from WhatsApp's **Linked devices** screen. Then send `ping` to the linked account. Keep the `auth/` directory private because it contains the linked-device session.
+Au premier lancement, le terminal demande le numéro WhatsApp avec son indicatif pays, puis un code personnalisé facultatif de huit caractères. Entre le numéro en chiffres, sans `+` ni espaces. Pour utiliser le code `XIVE-NNOX`, saisis-le avec le tiret : l’exemple retire le tiret avant de l’envoyer à WhatsApp. Appuie sur Entrée à la question du code pour laisser Baileys en générer un.
 
-By default, this fork follows the four Xiven newsletter JIDs configured in `XIVEN_FORK.md` after the connection opens. To disable that behavior, set `autoFollowNewsletters: []` in the `makeWASocket` options in `index.mjs`.
+Dans WhatsApp, ouvre **Appareils connectés → Associer un appareil → Associer avec un numéro de téléphone**, puis saisis le code affiché dans le terminal. Garde ce code privé. Le dossier `auth/` contient les identifiants de session; ne le partage pas.
 
-This example only handles text messages. It does not send messages automatically to contacts or groups.
+Après la connexion, envoie `ping` au compte lié : le bot répond `pong`. Au démarrage suivant, le dossier `auth/` permet de réutiliser la session. Pour lier un autre compte, arrête le bot et supprime d’abord ce dossier.
+
+Par défaut, Xiven Baileys suit automatiquement les quatre newsletters configurées dans `XIVEN_FORK.md` quand la connexion s’ouvre. Pour désactiver cette action dans le test, ajoute `autoFollowNewsletters: []` aux options de `makeWASocket` dans `index.mjs`.
