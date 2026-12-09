@@ -5,5 +5,8 @@
   "scripts": {
     "start": "node index.mjs"
   },
-  "dependencies": {}
+  "dependencies": {
+    "@xiven/baileys": "1.0.0",
+    "pino": "^9.6.0"
+  }
 }

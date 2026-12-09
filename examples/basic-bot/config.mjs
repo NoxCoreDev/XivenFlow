@@ -1,8 +1,9 @@
-// Personnalise ces valeurs avant de lancer le bot.
+// Edit these settings before starting the bot.
 export default {
-	botName: 'XivenBot',
-	ownerName: 'Nox',
-	ownerNumber: '', // indicatif pays + numéro, chiffres seulement; sert uniquement à la commande owner
-	prefix: '.', // accepté en plus des commandes sans préfixe
-	pairingCode: '' // vide = code aléatoire; sinon 8 caractères, ex. 'XIVENNOX' affiché 'XIVE-NNOX'
+  botName: 'XivenBot',
+  ownerName: 'Noxcoredev',
+  ownerNumber: '', // Country code + number, digits only; used by the owner command.
+  prefix: '.', // Commands also work without this prefix.
+  pairingCode: '', // Empty = generated code; otherwise exactly 8 characters, e.g. 'XIVENNOX'.
+  menuImage: 'https://i.imgur.com/BuYPdvC.jpeg'
 }

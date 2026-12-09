@@ -1,52 +1,31 @@
-# Xiven Baileys fork
+# Xiven Baileys
 
-This is Nox Core's fork of [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys), preserving its MIT license and upstream notices. Xiven-specific behavior is documented in [`XIVEN_FORK.md`](./XIVEN_FORK.md).
+Xiven Baileys is Nox Core's independently versioned fork of [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys), a TypeScript library for connecting to WhatsApp Web. This repository focuses on the Xiven Baileys package and its Xiven-specific changes. The original MIT license and upstream notices are retained.
 
-This repository hosts four npm packages developed together:
-
-| Package | Path | Description |
-|---|---|---|
-| [`@xiven/baileys`](./packages/baileys) | `packages/baileys/` | Xiven's TypeScript WhatsApp Web client fork, based on the Baileys source. |
-| [`@whiskeysockets/baileys-core`](./packages/core) | `packages/core/` | The Rust → WebAssembly core used by `baileys`: binary protocol, Noise, Signal, app-state and message secret crypto. Published to npm as `@whiskeysockets/baileys-core`. |
-| [`protococktail`](./packages/proto) | `packages/proto/` | WhatsApp protobuf schema and generated bindings used by `baileys`, versioned `1.<WA Web revision>.<patch>`. Published to npm as `protococktail`. |
-| [`libsignal`](./packages/libsignal) | `packages/libsignal/` | Signal sessions and sender keys over a small store interface, built on the core. Successor of libsignal-node 6.x; keeps its session storage format. Published to npm as `libsignal`. |
-
-The Xiven package is currently a local fork and has not been published. Its package name is `@xiven/baileys`; build it from this checkout to use the Xiven-specific behavior. The upstream package and this fork are separate packages.
-
-If you want to **contribute**, read [`AGENTS.md`](./AGENTS.md). It covers setup, code style, commits, what not to touch, and how the bridge's prebuilt artifact is fetched at install time so contributors don't need a Rust toolchain.
-
-## Quick start (contributors)
+## Install
 
 ```bash
-corepack enable
-pnpm install                    # postinstall fetches the pinned prebuilt core from npm
-pnpm build                      # builds libsignal, then the baileys library
-pnpm test                       # 403 unit + integration tests
-pnpm lint                       # tsc + eslint
+npm install @xiven/baileys
 ```
 
-To work on the Rust crate (needs `cargo`, `wasm-pack`, `wasm-opt`, `bun`):
+Published package: [`@xiven/baileys` on npm](https://www.npmjs.com/package/@xiven/baileys).
 
-```bash
-BAILEYS_CORE_SKIP_PREBUILT=1 pnpm install
-pnpm build:core
+## Basic use
+
+```js
+import makeWASocket from '@xiven/baileys'
+
+const sock = makeWASocket({
+  auth: state
+})
 ```
 
-## Releasing
+For authentication, connection lifecycle, and message handling, see the [basic bot example](./examples/basic-bot/README.md). It uses a pairing code and demonstrates commands, configuration, and a menu image.
 
-- **baileys** — tag `v<version>` (the `publish-release` workflow runs `npm publish` from `packages/baileys/`).
-- **protococktail** — tag `protococktail@<version>` (the `proto-release` workflow runs `buf breaking`, the Baileys tests and the API gate before publishing). Release it before a baileys version that needs it.
-- **@whiskeysockets/baileys-core** — tag `baileys-core@<version>` (the `core-release` workflow rebuilds the WASM, publishes to npm with provenance, and opens a PR refreshing `dist.sha256`). Release the core before a baileys version that needs it.
-- **libsignal**: tag `libsignal@<version>` (the `libsignal-release` workflow tests and publishes `packages/libsignal/` with provenance). Release it after the core it depends on and before a baileys version that needs it.
+## Xiven-specific behavior
 
-## Layout
+See [`XIVEN_FORK.md`](./XIVEN_FORK.md) for details about the fork's changes, including the configured newsletter auto-follow JIDs. Xiven releases use their own version sequence, independent of upstream Baileys version numbers.
 
-```
-packages/
-  baileys/                  # the npm `baileys` library (src/, WAProto/, Example/, …)
-  core/                     # @whiskeysockets/baileys-core: the Rust crate + TS loader for its WASM
-  proto/                    # protococktail: WAProto.proto, generated bindings, extraction scripts
-  libsignal/                # libsignal: Signal sessions and sender keys on the core
-docs/                       # design notes & investigation write-ups
-.github/workflows/          # CI: build, test, e2e, lint, core-build, core-release, …
-```
+## License and attribution
+
+This project follows the upstream Baileys MIT license. See [`LICENSE`](./LICENSE) and the retained source notices for license and attribution details.
