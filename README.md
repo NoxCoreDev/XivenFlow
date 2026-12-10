@@ -50,7 +50,7 @@ sock.ev.on('messages.upsert', ({ messages }) => {
 })
 ```
 
-For a runnable example with a phone-number pairing code, editable bot settings, an image menu, and commands such as `ping`, `alive`, `uptime`, `owner`, `time`, `date`, and `repo`, see [`examples/basic-bot`](./examples/basic-bot/README.md).
+Use the socket events above to add pairing, message handling, and other Baileys features to your own application. Xiven Baileys is a library, not a bundled bot; for a full production bot example, see [MININOXBOT](https://github.com/NoxCoreDev/MININOXBOT), which uses `@xiven/baileys` directly.
 
 ## Project ownership and upstream credit
 

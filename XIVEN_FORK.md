@@ -33,10 +33,6 @@ const sock = makeWASocket({
 
 Following a JID changes the linked WhatsApp account's subscription state. Use only JIDs you intend to follow. No follow request runs until an application creates a socket and the WhatsApp connection opens.
 
-## Example bot
-
-The repository includes [`examples/basic-bot`](./examples/basic-bot/README.md), a Node.js bot using `@xiven/baileys`. It pairs with a phone number, supports editable bot name, owner, prefix and pairing code, and includes an illustrated command menu. Its example commands include `ping`, `alive`, `uptime`, `owner`, `time`, `date`, `repo`, `help`, and `menu`.
-
 ## Scope and attribution
 
 Xiven Baileys is a source fork of Baileys, not a WhatsApp protocol implementation written from scratch. It preserves upstream license and attribution notices while maintaining its own source repository, npm package name, and release version sequence. The workspace also uses existing upstream package names for some internal dependencies.
