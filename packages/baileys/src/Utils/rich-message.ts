@@ -35,9 +35,10 @@ export const buildRichPlaceholder = (text = 'XvnSynC', extra?: proto.IContextInf
 	})
 
 export const buildRichContent = (content: RichMessageContent): proto.IMessage => {
+	if (content.html !== undefined) return buildHtmlRichContent(content.html, content.contextInfo, content)
+
 	const sections: RichResponseSection[] = content.sections ?? [
 		...(content.title ? [{ __typename: 'GenAIUnifiedResponseSection', text: `# ${content.title}` }] : []),
-		...(content.html ? [{ __typename: 'GenAIUnifiedResponseSection', html: content.html.trim() }] : []),
 		...(content.footer ? [{ __typename: 'GenAIUnifiedResponseSection', text: content.footer }] : [])
 	]
 
@@ -53,6 +54,80 @@ export const buildRichContent = (content: RichMessageContent): proto.IMessage =>
 		messageType: proto.AIRichResponseMessageType.AI_RICH_RESPONSE_TYPE_STANDARD,
 		unifiedResponse: { data: Uint8Array.from(Buffer.from(encoded)) },
 		contextInfo: contextInfo(content.contextInfo)
+	})
+}
+
+/**
+ * Build the HTML rich-response payload used by the htmlGoon implementation.
+ *
+ * `data` is intentionally kept as a base64 string: protobufjs accepts this
+ * representation for a bytes field and converts it while serializing, which
+ * is the same shape produced by generateWAMessageFromContent in the original
+ * snippet.
+ */
+export const buildHtmlRichContent = (
+	html: string,
+	extra?: proto.IContextInfo,
+	content: Pick<RichMessageContent, 'title' | 'footer'> = {}
+): proto.IMessage => {
+	const sections: RichResponseSection[] = [
+		...(content.title
+			? [
+					{
+						__typename: 'GenAIUnifiedResponseSection',
+						view_model: {
+							__typename: 'GenAISingleLayoutViewModel',
+							primitive: {
+								__typename: 'GenAIMarkdownTextUXPrimitive',
+								text: `# ${content.title}`
+							}
+						}
+					}
+				]
+			: []),
+		{
+			__typename: 'GenAIUnifiedResponseSection',
+			view_model: {
+				__typename: 'GenAISingleLayoutViewModel',
+				primitive: {
+					__typename: 'FOAHtmlPrimitiveDemoDONOTUSE',
+					trusted_sources: [],
+					payload: html.trim()
+				}
+			}
+		},
+		...(content.footer
+			? [
+					{
+						__typename: 'GenAIUnifiedResponseSection',
+						view_model: {
+							__typename: 'GenAISingleLayoutViewModel',
+							primitive: {
+								__typename: 'GenAIMarkdownTextUXPrimitive',
+								text: content.footer
+							}
+						}
+					}
+				]
+			: [])
+	]
+
+	const data = Buffer.from(
+		JSON.stringify({
+			__typename: 'GenAIUnifiedResponse',
+			response_id: randomUUID(),
+			sections
+		})
+	).toString('base64')
+
+	return wrap({
+		messageType: 1,
+		unifiedResponse: { data: data as unknown as Uint8Array },
+		contextInfo: {
+			isForwarded: true,
+			forwardOrigin: 4,
+			...extra
+		}
 	})
 }
 

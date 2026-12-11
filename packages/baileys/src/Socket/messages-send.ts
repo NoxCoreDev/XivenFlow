@@ -78,7 +78,7 @@ import {
 } from '../WABinary'
 import { USyncQuery, USyncUser } from '../WAUSync'
 import { makeNewsletterSocket } from './newsletter'
-import { buildRichContent, buildRichEdit, buildRichPlaceholder } from '../Utils/rich-message'
+import { buildHtmlRichContent, buildRichContent, buildRichEdit, buildRichPlaceholder } from '../Utils/rich-message'
 
 const { AssociationType } = proto.MessageAssociation
 
@@ -1755,8 +1755,12 @@ export const makeMessagesSocket = (
 		return { key, message: placeholder }
 	}
 
-	const sendHtml = async (jid: string, html: string, options: Omit<RichMessageContent, 'html'> = {}) =>
-		sendRich(jid, { ...options, html })
+	const sendHtml = async (jid: string, html: string, options: Omit<RichMessageContent, 'html'> = {}) => {
+		const message = buildHtmlRichContent(html, options.contextInfo, options)
+		const messageId = await relayMessage(jid, message, {})
+		const key: WAMessageKey = { remoteJid: jid, fromMe: true, id: messageId }
+		return { key, message }
+	}
 
 	const editRich = async (jid: string, key: RichMessageEditKey, content: RichMessageContent) => {
 		const targetKey: WAMessageKey =
