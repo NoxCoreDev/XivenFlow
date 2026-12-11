@@ -6,7 +6,7 @@
 
 import { execFile, execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { cpus } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
@@ -157,9 +157,13 @@ const installTarball = (tgz, projectDir, localDeps = []) => {
 		],
 		{ cwd: projectDir }
 	)
+	const packageName = tarReadJson(tgz, 'package.json').name
+	const packageDir = join(projectDir, 'node_modules', ...packageName.split('/'))
+	const consumerAlias = join(projectDir, 'node_modules', 'baileys')
+	if (packageName !== 'baileys' && !existsSync(consumerAlias)) symlinkSync(packageDir, consumerAlias, 'dir')
 	// ESM entry that resolves `baileys` exactly like a consumer's `import ... from 'baileys'`
 	writeFileSync(join(projectDir, 'root-entry.mjs'), "export * from 'baileys'\nexport { default } from 'baileys'\n")
-	return join(projectDir, 'node_modules', 'baileys')
+	return packageDir
 }
 
 const globToRegExp = glob => new RegExp(`^${glob.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`)
@@ -286,11 +290,11 @@ const prepareCandidate = () => {
 	}
 
 	const projectDir = join(dir, 'project')
-	const pkgDir = join(projectDir, 'node_modules', 'baileys')
+	let pkgDir = join(projectDir, 'node_modules', 'baileys')
 	// the file-list and manifest checks read the tarball directly
 	if (['runtime', 'socket', 'types'].some(c => only.has(c))) {
 		log(`  installing candidate into ${projectDir}`)
-		installTarball(tgz, projectDir, localDeps)
+		pkgDir = installTarball(tgz, projectDir, localDeps)
 	}
 
 	return { spec: basename(tgz), tgz, projectDir, pkgDir, localDeps }

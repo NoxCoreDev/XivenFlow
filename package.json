@@ -19,7 +19,7 @@
     "lint:fix": "pnpm --filter @xiven/baileys lint:fix",
     "format": "pnpm --filter @xiven/baileys format",
     "example": "pnpm --filter @xiven/baileys example",
-    "postinstall": "node packages/core/scripts/fetch-prebuilt.mjs"
+    "postinstall": "node packages/core/scripts/fetch-prebuilt.mjs && pnpm --filter libsignal build"
   },
   "pnpm": {
     "overrides": {
