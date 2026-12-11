@@ -192,7 +192,7 @@ const sendHelp = (sock: TestSocket, jid: string) => sock.sendMessage(jid, { text
 const start = async (): Promise<void> => {
 	const { state, saveCreds } = await useMultiFileAuthState(authDir)
 	const { version } = await fetchLatestBaileysVersion()
-	const sock = makeWASocket({ ...DEFAULT_CONNECTION_CONFIG, version, logger, waWebSocketUrl: process.env.SOCKET_URL ?? DEFAULT_CONNECTION_CONFIG.waWebSocketUrl, auth: { creds: state.creds, keys: makeCacheableSignalKeyStore(state.keys, logger) } })
+	const sock = makeWASocket({ ...DEFAULT_CONNECTION_CONFIG, emitOwnEvents: true, version, logger, waWebSocketUrl: process.env.SOCKET_URL ?? DEFAULT_CONNECTION_CONFIG.waWebSocketUrl, auth: { creds: state.creds, keys: makeCacheableSignalKeyStore(state.keys, logger) } })
 	sock.ev.on('creds.update', saveCreds)
 	sock.ev.on('connection.update', update => {
 		if (update.qr && pairingPhone && !sock.authState.creds.registered) void sock.requestPairingCode(pairingPhone).then(code => console.log(`\n${'='.repeat(56)}\n  CODE D'ASSOCIATION WHATSAPP : ${code}\n${'='.repeat(56)}\n  WhatsApp > Appareils connectés > Associer avec un numéro\n`)).catch(error => logger.error({ err: error }, 'pairing code request failed'))
