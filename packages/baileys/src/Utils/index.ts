@@ -28,3 +28,5 @@ export * from './stanza-ack'
 export * from './reconnect'
 export * from './group-status'
 export { issueTcTokenIfNeeded, readTcToken } from './tc-token-utils'
+
+export * from './newsletter-status'
