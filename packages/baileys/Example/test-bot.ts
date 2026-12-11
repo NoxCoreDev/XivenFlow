@@ -17,6 +17,7 @@ const pairingPhone = process.env.PAIRING_PHONE?.replace(/\D/g, '')
 const statusRecipients = (process.env.STATUS_RECIPIENTS ?? '').split(',').map(value => value.trim()).filter(Boolean)
 const richMessages = new Map<string, { remoteJid: string; fromMe: true; id: string }>()
 let reconnecting = false
+const menuImageUrl = 'https://files.catbox.moe/4mcyvj.jpg'
 
 type AnyMessage = proto.IWebMessageInfo & { message?: any }
 type TestSocket = ReturnType<typeof makeWASocket>
@@ -79,11 +80,30 @@ const sendRichMenu = async (sock: TestSocket, jid: string) => {
 		{
 			__typename: 'GenAIUnifiedResponseSection',
 			view_model: {
+				__typename: 'GenAIActionRowLayoutViewModel',
+				primitives: [
+					{
+						text,
+						inline_entities,
+						__typename: 'GenAIMarkdownTextUXPrimitive'
+					},
+					{
+						cta_text: "D'syncH",
+						cta_type: 'OPEN_URL',
+						cta_url: 'https://t.me/DasyncH',
+						__typename: 'GenAIFooterActionPrimitive'
+					}
+				]
+			}
+		},
+		{
+			__typename: 'GenAIUnifiedResponseSection',
+			view_model: {
 				__typename: 'GenAISingleLayoutViewModel',
 				primitive: {
 					__typename: 'GenAIImagePrimitive',
-					preview_image: { __typename: 'GenAIMediaItem', mime_type: 'image/png', url: 'https://files.catbox.moe/egoon8.jpg' },
-					full_image: { __typename: 'GenAIMediaItem', mime_type: 'image/png', url: 'https://files.catbox.moe/egoon8.jpg' }
+					preview_image: { __typename: 'GenAIMediaItem', mime_type: 'image/jpeg', url: menuImageUrl },
+					full_image: { __typename: 'GenAIMediaItem', mime_type: 'image/jpeg', url: menuImageUrl }
 				}
 			}
 		},
@@ -146,7 +166,7 @@ const sendA2uiMenu = async (sock: TestSocket, jid: string) => {
 			]
 		}
 	}
-	const { imageMessage } = await prepareWAMessageMedia({ image: { url: 'https://files.catbox.moe/599dfp.jpg' } }, { upload: sock.waUploadToServer })
+	const { imageMessage } = await prepareWAMessageMedia({ image: { url: menuImageUrl } }, { upload: sock.waUploadToServer })
 	const msg = {
 		interactiveMessage: {
 			header: { imageMessage, hasMediaAttachment: true },
@@ -162,11 +182,11 @@ const sendA2uiMenu = async (sock: TestSocket, jid: string) => {
 
 const sendHelp = (sock: TestSocket, jid: string) => sock.sendMessage(jid, { text: [
 	'Xivenbails / whatsapp-base test bot', '',
-	'!menu — menu rich GenAI (base)', '!menu2 — menu A2UI + single-select (base)', '!ping — ping',
-	'!html <html> — HTML htmlGoon', '!rich — rich avec édition', '!edit <texte> — édite le dernier rich',
-	'!s / !sticker — transforme un média cité en sticker', '!s2 — sticker premium', '!rvo — déverrouille un view-once cité',
-	'!goon <numéro> — test relay secret (message envoyé par le bot uniquement)',
-	'!status, !group-status, !newsletter, !newsletter-list', '!help'
+	'menu — menu rich GenAI (base)', 'menu2 — menu A2UI + single-select (base)', 'ping — ping',
+	'html <html> — HTML htmlGoon', 'rich — rich avec édition', 'edit <texte> — édite le dernier rich',
+	's / sticker — transforme un média cité en sticker', 's2 — sticker premium', 'rvo — déverrouille un view-once cité',
+	'goon <numéro> — test relay secret (message envoyé par le bot uniquement)',
+	'status, group-status, newsletter, newsletter-list', 'help (le préfixe ! reste accepté)'
 ].join('\n') })
 
 const start = async (): Promise<void> => {
@@ -187,7 +207,7 @@ const start = async (): Promise<void> => {
 		for (const message of messages as AnyMessage[]) {
 			const jid = message.key.remoteJid
 			const text = textFromMessage(message).trim()
-			if (!jid || message.key.fromMe || !text) continue
+			if (!jid || !text) continue
 			const [rawCommand, ...args] = text.split(/\s+/)
 			const command = rawCommand.replace(/^[!,.]/, '').toLowerCase()
 			try {
