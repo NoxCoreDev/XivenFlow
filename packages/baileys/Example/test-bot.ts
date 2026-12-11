@@ -189,7 +189,7 @@ const start = async (): Promise<void> => {
 			const text = textFromMessage(message).trim()
 			if (!jid || message.key.fromMe || !text) continue
 			const [rawCommand, ...args] = text.split(/\s+/)
-			const command = rawCommand.replace(/^[,.]/, '').toLowerCase()
+			const command = rawCommand.replace(/^[!,.]/, '').toLowerCase()
 			try {
 				switch (command) {
 					case 'help': case 'h': await sendHelp(sock, jid); break
