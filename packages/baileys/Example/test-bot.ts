@@ -69,8 +69,8 @@ const sendRichMenu = async (sock: TestSocket, jid: string) => {
 	const inline_entities = [{
 		key: 'NGA',
 		metadata: {
-			latex_expression: 'XazepysK',
-			latex_image: { url: 'https://files.catbox.moe/ehzcce.png', width: 400, height: 400 },
+			latex_expression: 'Noxcoredev,
+			latex_image: { url: 'https://files.catbox.moe/599dfp.jpg', width: 400, height: 400 },
 			font_height: 83.333,
 			padding: 15,
 			__typename: 'GenAILatexItem'
@@ -88,9 +88,9 @@ const sendRichMenu = async (sock: TestSocket, jid: string) => {
 						__typename: 'GenAIMarkdownTextUXPrimitive'
 					},
 					{
-						cta_text: "D'syncH",
+						cta_text: "Chanel",
 						cta_type: 'OPEN_URL',
-						cta_url: 'https://t.me/DasyncH',
+						cta_url: 'https://whatsapp.com/channel/0029VbDIn9u47Xe6gf8JxP3c',
 						__typename: 'GenAIFooterActionPrimitive'
 					}
 				]
@@ -102,8 +102,8 @@ const sendRichMenu = async (sock: TestSocket, jid: string) => {
 				__typename: 'GenAISingleLayoutViewModel',
 				primitive: {
 					__typename: 'GenAIImagePrimitive',
-					preview_image: { __typename: 'GenAIMediaItem', mime_type: 'image/jpeg', url: menuImageUrl },
-					full_image: { __typename: 'GenAIMediaItem', mime_type: 'image/jpeg', url: menuImageUrl }
+					preview_image: { __typename: 'GenAIMediaItem', mime_type: 'image/jpg', url: 'https://files.catbox.moe/599dfp.jpg' },
+					full_image: { __typename: 'GenAIMediaItem', mime_type: 'image/jpg', url: 'https://files.catbox.moe/599dfp.jpg' }
 				}
 			}
 		},
@@ -113,7 +113,7 @@ const sendRichMenu = async (sock: TestSocket, jid: string) => {
 				__typename: 'GenAIActionRowLayoutViewModel',
 				primitives: [{
 					__typename: 'GenAI3PExtWidgetPrimitive',
-					header: { __typename: 'GenAI3PExtWidgetStandardHeader', title: '' },
+					header: { __typename: 'GenAI3PExtWidgetStandardHeader', title: 'Just For Fun' },
 					body: {
 						__typename: 'GenAI3PExtCalendarEventList',
 						ctas: ['XzC', 'SX'].map(label => ({ label, state: 'PENDING', kind: 'OTHER', tool_call_id: crypto.randomUUID(), toast: { label: '', __typename: 'GenAI3PExtWidgetToast' }, __typename: 'GenAI3PExtWidgetCTA' })),
@@ -140,7 +140,7 @@ const sendRichMenu = async (sock: TestSocket, jid: string) => {
 
 const sendA2uiMenu = async (sock: TestSocket, jid: string) => {
 	const surface = {
-		version: 'v0.9',
+		version: 'v0.5.0',
 		createSurface: {
 			surfaceId: 'starcore-widget=',
 			catalogId: 'https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json',
@@ -162,7 +162,7 @@ const sendA2uiMenu = async (sock: TestSocket, jid: string) => {
 				{ id: 'foot', component: 'Text', text: 'Developed by - The synC', variant: 'caption' },
 				{ id: 'btnRow', component: 'Row', justify: 'spaceEvenly', children: ['btn1', 'btn2'] }, { id: 'btn1Label', component: 'Text', text: '1st-Channel' },
 				{ id: 'btn1', component: 'Button', child: 'btn1Label', variant: 'primary', action: { call: 'openUrl', args: { url: 'https://t.me/DasyncH' } } },
-				{ id: 'btn2Label', component: 'Text', text: '2nd-Channel' }, { id: 'btn2', component: 'Button', child: 'btn2Label', variant: 'primary', action: { call: 'openUrl', args: { url: 'https://t.me/Satanic_eX' } } }
+				{ id: 'btn2Label', component: 'Text', text: '2nd-Channel' }, { id: 'btn2', component: 'Button', child: 'btn2Label', variant: 'primary', action: { call: 'openUrl', args: { url: 'https://whatsapp.com/channel/0029VbDIn9u47Xe6gf8JxP3c' } } }
 			]
 		}
 	}
@@ -170,10 +170,10 @@ const sendA2uiMenu = async (sock: TestSocket, jid: string) => {
 	const msg = {
 		interactiveMessage: {
 			header: { imageMessage, hasMediaAttachment: true },
-			bloksWidget: { type: 'im_a2ui', data: JSON.stringify(surface), fallback: 'XazepysK' },
+			bloksWidget: { type: 'im_a2ui', data: JSON.stringify(surface), fallback: 'Noxcoredev'},
 			nativeFlowMessage: {
-				messageParamsJson: JSON.stringify({ limited_time_offer: { text: '༺ SyncboT ༻', url: 'https://t.me/DasyncH', copy_code: '༺ The synC ༻', expiration_time: Date.now() * 1000 } }),
-				buttons: [{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: 'XazepysK', sections: [{ title: 'Available Commands', rows: [{ title: '.menu', description: 'Rich menu', id: '.menu' }, { title: '.ping', description: 'Speed check', id: '.ping' }] }] }) }]
+				messageParamsJson: JSON.stringify({ limited_time_offer: { text: 'WaChannel', url: 'https://whatsapp.com/channel/0029VbDIn9u47Xe6gf8JxP3c', copy_code: '@Xiven/baileys', expiration_time: Date.now() * 1000 } }),
+				buttons: [{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: 'testing', sections: [{ title: 'Available Commands', rows: [{ title: '.menu', description: 'Rich menu', id: '.menu' }, { title: '.ping', description: 'Speed check', id: '.ping' }] }] }) }]
 			}
 		}
 	}
