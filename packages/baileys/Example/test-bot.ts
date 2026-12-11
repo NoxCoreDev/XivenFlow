@@ -61,6 +61,7 @@ const start = async (): Promise<void> => {
 		}
 		if (update.qr && pairingPhone && !sock.authState.creds.registered) {
 			void sock.requestPairingCode(pairingPhone).then(code => {
+				console.log(`\n${'='.repeat(56)}\n  CODE D'ASSOCIATION WHATSAPP : ${code}\n${'='.repeat(56)}\n  WhatsApp > Appareils connectés > Associer avec un numéro\n`)
 				logger.info({ code }, 'pairing code generated')
 			}).catch(error => logger.error({ err: error }, 'pairing code request failed'))
 		}
