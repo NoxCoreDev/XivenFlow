@@ -147,6 +147,26 @@ type ViewOnce = {
 type Editable = {
 	edit?: WAMessageKey
 }
+
+/** JSON sections consumed by WhatsApp's AI rich-response renderer. */
+export type RichResponseSection = Record<string, unknown>
+
+export type RichMessageContent = {
+	/** Optional plain text used for the initial placeholder message. */
+	text?: string
+	/** HTML payload rendered by the rich-response HTML primitive. */
+	html?: string
+	title?: string
+	footer?: string
+	/** Pre-built GenAI sections. */
+	sections?: RichResponseSection[]
+	/** Rich response context metadata. */
+	contextInfo?: proto.IContextInfo
+	/** Replace the placeholder after an optional delay. */
+	editrich?: RichMessageContent & { delay?: number }
+}
+
+export type RichMessageEditKey = WAMessageKey | string | { key?: WAMessageKey; id?: string; participant?: string }
 type WithDimensions = {
 	width?: number
 	height?: number
@@ -402,6 +422,8 @@ type MinimalRelayOptions = {
 }
 
 export type MessageRelayOptions = MinimalRelayOptions & {
+	/** Restrict group fan-out to participant devices when supported by the relay path. */
+	ptcp?: boolean
 	/** only send to a specific participant; used when a message decryption fails for a single user */
 	participant?: { jid: string; count: number }
 	/** additional attributes to add to the WA binary node */
@@ -416,6 +438,8 @@ export type MessageRelayOptions = MinimalRelayOptions & {
 }
 
 export type MiscMessageGenerationOptions = MinimalRelayOptions & {
+	/** Restrict group fan-out to participant devices when supported by the relay path. */
+	ptcp?: boolean
 	/** optional, if you want to manually set the timestamp of the message */
 	timestamp?: Date
 	/** the message you want to quote */

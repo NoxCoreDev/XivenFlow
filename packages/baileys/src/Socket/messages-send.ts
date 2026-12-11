@@ -9,6 +9,8 @@ import type {
 	MessageReceiptType,
 	MessageRelayOptions,
 	MiscMessageGenerationOptions,
+	RichMessageContent,
+	RichMessageEditKey,
 	SocketConfig,
 	WAMessage,
 	WAMessageKey
@@ -76,6 +78,7 @@ import {
 } from '../WABinary'
 import { USyncQuery, USyncUser } from '../WAUSync'
 import { makeNewsletterSocket } from './newsletter'
+import { buildRichContent, buildRichEdit, buildRichPlaceholder } from '../Utils/rich-message'
 
 const { AssociationType } = proto.MessageAssociation
 
@@ -801,6 +804,7 @@ export const makeMessagesSocket = (
 		message: proto.IMessage,
 		{
 			messageId: msgId,
+			ptcp,
 			participant,
 			additionalAttributes,
 			additionalNodes,
@@ -864,6 +868,9 @@ export const makeMessagesSocket = (
 
 		const extraAttrs: BinaryNodeAttributes = {}
 		let senderKeyMemoryUpdate: { [jid: string]: boolean } | undefined
+		if (ptcp) {
+			additionalAttributes = { ...additionalAttributes, device_fanout: 'false' }
+		}
 
 		if (participant) {
 			if (!isGroup && !isStatus) {
@@ -1734,6 +1741,35 @@ export const makeMessagesSocket = (
 		}
 	}
 
+	const sendRich = async (jid: string, content: RichMessageContent = {}) => {
+		const placeholder = buildRichPlaceholder(content.text ?? content.title, content.contextInfo)
+		const messageId = await relayMessage(jid, placeholder, {})
+		const key: WAMessageKey = { remoteJid: jid, fromMe: true, id: messageId }
+		const edit = content.editrich
+		const delay = edit?.delay ?? 0
+		if (delay) await new Promise(resolve => setTimeout(resolve, Math.max(0, delay)))
+		const editedContent = edit ? { ...content, ...edit, editrich: undefined } : content
+		if (edit || content.html || content.sections || content.title || content.footer) {
+			await relayMessage(jid, buildRichEdit(key, buildRichContent(editedContent)), {})
+		}
+		return { key, message: placeholder }
+	}
+
+	const sendHtml = async (jid: string, html: string, options: Omit<RichMessageContent, 'html'> = {}) =>
+		sendRich(jid, { ...options, html })
+
+	const editRich = async (jid: string, key: RichMessageEditKey, content: RichMessageContent) => {
+		const targetKey: WAMessageKey =
+			typeof key === 'string'
+				? { remoteJid: jid, fromMe: true, id: key }
+				: (() => {
+						const sourceKey = 'key' in key && key.key ? key.key : (key as WAMessageKey)
+						return { ...sourceKey, remoteJid: sourceKey.remoteJid ?? jid, fromMe: sourceKey.fromMe ?? true }
+					})()
+		if (!targetKey.id) throw new Boom('Rich message edits require a message ID', { statusCode: 400 })
+		return relayMessage(jid, buildRichEdit(targetKey, buildRichContent(content)), {})
+	}
+
 	/**
 	 * Download helpers that auto-inject the per-socket `mediaHost` (the
 	 * hostname WhatsApp returned in the last `media_conn` IQ — see
@@ -1762,6 +1798,9 @@ export const makeMessagesSocket = (
 		issuePrivacyTokens,
 		assertSessions,
 		relayMessage,
+		sendRich,
+		sendHtml,
+		editRich,
 		resetGroupSenderKeyMemory,
 		sendReceipt,
 		sendReceipts,
@@ -2064,6 +2103,7 @@ export const makeMessagesSocket = (
 
 				await relayMessageInternal(jid, fullMsg.message!, {
 					messageId: fullMsg.key.id!,
+					ptcp: options.ptcp,
 					useCachedGroupMetadata: options.useCachedGroupMetadata,
 					newsletterSubscriberOnly: options.newsletterSubscriberOnly,
 					additionalAttributes,
