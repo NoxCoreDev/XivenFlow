@@ -56,6 +56,9 @@ const start = async (): Promise<void> => {
 
 	sock.ev.on('creds.update', saveCreds)
 	sock.ev.on('connection.update', update => {
+		if (update.qr && !pairingPhone) {
+			logger.info({ qr: update.qr }, 'QR received; use a terminal QR renderer or set PAIRING_PHONE for a pairing code')
+		}
 		if (update.qr && pairingPhone && !sock.authState.creds.registered) {
 			void sock.requestPairingCode(pairingPhone).then(code => {
 				logger.info({ code }, 'pairing code generated')
