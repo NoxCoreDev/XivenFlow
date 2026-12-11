@@ -5,7 +5,7 @@ Ce bot sert à tester manuellement les APIs exposées par `@xiven/baileys` avant
 ## Prérequis
 
 - Node.js 20 ou supérieur ;
-- dépendances du monorepo installées avec `pnpm install` ;
+- dépendances du monorepo installées avec `pnpm install` (le core WASM est téléchargé automatiquement) ;
 - un compte WhatsApp de test dédié est recommandé.
 
 Depuis la racine du dépôt :
@@ -59,4 +59,4 @@ Le dispatch dépend de l'événement WhatsApp `messages.upsert`. Pour un test de
 pnpm --filter @xiven/baileys build
 ```
 
-Le bot utilise directement les sources TypeScript du dépôt (`../src`), comme l'exemple existant. Le build de la librairie reste la source de génération JavaScript publiée dans `packages/baileys/lib/`.
+Le bot utilise directement les sources TypeScript du dépôt (`../src`), comme l'exemple existant. Le core WASM est préparé automatiquement par le hook `postinstall` depuis l'artefact publié vérifié par checksum ; aucune installation Rust/wasm-pack manuelle n'est nécessaire pour lancer le bot. Le build de la librairie reste la source de génération JavaScript publiée dans `packages/baileys/lib/`.
